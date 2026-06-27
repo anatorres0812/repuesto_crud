@@ -5,6 +5,7 @@ import vallegrande.edu.pe.model.Usuario;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.geom.RoundRectangle2D;
 
 public class UsuarioFormView extends JDialog {
     private final UsuarioController ctrl = new UsuarioController();
@@ -28,10 +29,10 @@ public class UsuarioFormView extends JDialog {
         setSize(480, 520);
         setLocationRelativeTo(getOwner());
         setLayout(new BorderLayout(10, 10));
-        getContentPane().setBackground(Color.WHITE);
+        getContentPane().setBackground(new Color(240, 247, 240));
 
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBackground(Color.WHITE);
+        form.setBackground(new Color(240, 247, 240));
         form.setBorder(BorderFactory.createEmptyBorder(20, 30, 10, 30));
         GridBagConstraints g = new GridBagConstraints();
         g.fill = GridBagConstraints.HORIZONTAL;
@@ -79,19 +80,18 @@ public class UsuarioFormView extends JDialog {
         txtMensaje.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         txtMensaje.setLineWrap(true);
         txtMensaje.setWrapStyleWord(true);
-        txtMensaje.setBorder(BorderFactory.createLineBorder(new Color(200,200,200)));
+        txtMensaje.setBorder(BorderFactory.createLineBorder(new Color(190, 210, 190)));
         g.gridy=12; form.add(new JScrollPane(txtMensaje), g);
 
         add(form, BorderLayout.CENTER);
 
         // Botones
         JPanel panelBtn = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
-        panelBtn.setBackground(Color.WHITE);
-        JButton btnGuardar  = new JButton(usuarioEditar == null ? "GUARDAR" : "ACTUALIZAR");
-        JButton btnCancelar = new JButton("CANCELAR");
-
-        estilizarBoton(btnGuardar,  new Color(74, 107, 42));
-        estilizarBoton(btnCancelar, new Color(120, 40, 40));
+        panelBtn.setBackground(new Color(240, 247, 240));
+        JButton btnGuardar  = crearBotonPildora(usuarioEditar == null ? "GUARDAR" : "ACTUALIZAR",
+                new Color(177, 199, 154), new Color(45, 60, 35));
+        JButton btnCancelar = crearBotonPildora("CANCELAR",
+                new Color(220, 180, 180), new Color(80, 30, 30));
 
         btnGuardar.addActionListener(e  -> guardar());
         btnCancelar.addActionListener(e -> dispose());
@@ -140,7 +140,7 @@ public class UsuarioFormView extends JDialog {
                 : ctrl.actualizar(usuarioEditar.getId(), nombre, correo, telefono, asunto, mensaje);
 
         if ("OK".equals(resultado)) {
-            JOptionPane.showMessageDialog(this, "✅ Operación exitosa.");
+            JOptionPane.showMessageDialog(this, "Operación exitosa");
             padre.cargarDatos();
             dispose();
         } else {
@@ -161,14 +161,14 @@ public class UsuarioFormView extends JDialog {
         JTextField f = new JTextField();
         f.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         f.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(200, 200, 200)),
+                BorderFactory.createLineBorder(new Color(190, 210, 190)),
                 BorderFactory.createEmptyBorder(6, 8, 6, 8)));
         return f;
     }
     private JLabel label(String t) {
         JLabel l = new JLabel(t);
         l.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        l.setForeground(new Color(60, 80, 40));
+        l.setForeground(new Color(38, 70, 38));
         return l;
     }
     private JLabel error() {
@@ -177,11 +177,35 @@ public class UsuarioFormView extends JDialog {
         l.setForeground(new Color(180, 30, 30));
         return l;
     }
-    private void estilizarBoton(JButton b, Color c) {
-        b.setBackground(c); b.setForeground(Color.WHITE);
-        b.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        b.setFocusPainted(false);
-        b.setBorder(BorderFactory.createEmptyBorder(10, 28, 10, 28));
-        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+
+    // ==========================
+    // BOTÓN REDONDEADO TIPO PÍLDORA
+    // ==========================
+    private JButton crearBotonPildora(String texto, Color fondoBtn, Color textoColor) {
+        JButton boton = new JButton(texto) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(getBackground());
+                g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), getHeight(), getHeight()));
+                super.paintComponent(g2);
+                g2.dispose();
+            }
+            @Override
+            protected void paintBorder(Graphics g) {}
+        };
+
+        boton.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        boton.setForeground(textoColor);
+        boton.setBackground(fondoBtn);
+        boton.setFocusPainted(false);
+        boton.setContentAreaFilled(false);
+        boton.setBorderPainted(false);
+        boton.setOpaque(false);
+        boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        boton.setPreferredSize(new Dimension(140, 42));
+
+        return boton;
     }
 }

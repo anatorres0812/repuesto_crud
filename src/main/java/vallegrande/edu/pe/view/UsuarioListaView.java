@@ -9,48 +9,59 @@ import java.awt.*;
 import java.util.List;
 
 public class UsuarioListaView extends JFrame {
+
     private final UsuarioController ctrl = new UsuarioController();
     private DefaultTableModel modelo;
     private JTable tabla;
 
     public UsuarioListaView() {
-        setTitle("Usuarios — Listado");
-        setSize(850, 500);
-        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setLocationRelativeTo(null);
-        setLayout(new BorderLayout(10, 10));
 
-        // Tabla
+        setTitle("AAPHAL — Usuarios");
+        setSize(960, 540);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+
+        JPanel fondo = new JPanel(new BorderLayout());
+        setContentPane(fondo);
+
+        // ==========================
+        // TABLA
+        // ==========================
         String[] cols = {"ID", "Nombre", "Correo", "Teléfono", "Asunto", "Mensaje"};
+
         modelo = new DefaultTableModel(cols, 0) {
-            public boolean isCellEditable(int r, int c) { return false; }
+            public boolean isCellEditable(int r, int c) {
+                return false;
+            }
         };
+
         tabla = new JTable(modelo);
         tabla.setRowHeight(28);
-        tabla.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        tabla.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
-        tabla.getTableHeader().setBackground(new Color(74, 107, 42));
-        tabla.getTableHeader().setForeground(Color.WHITE);
+
+        JScrollPane scroll = new JScrollPane(tabla);
+        fondo.add(scroll, BorderLayout.CENTER);
 
         cargarDatos();
-        add(new JScrollPane(tabla), BorderLayout.CENTER);
 
-        // Panel botones
-        JPanel panelBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 8));
-        panelBtns.setBackground(new Color(245, 248, 240));
+        // ==========================
+        // BOTONES
+        // ==========================
+        JButton btnNuevo = new JButton("Nuevo");
+        JButton btnEditar = new JButton("Editar");
+        JButton btnEliminar = new JButton("Eliminar");
+        JButton btnVolver = new JButton("Volver");
 
-        JButton btnNuevo   = btn("➕ Nuevo",   new Color(74, 107, 42));
-        JButton btnEditar  = btn("✏️ Editar",  new Color(52, 90, 160));
-        JButton btnEliminar= btn("🗑️ Eliminar",new Color(160, 40, 40));
-        JButton btnVolver  = btn("← Volver",   new Color(100, 100, 100));
+        JPanel panel = new JPanel();
+        panel.add(btnNuevo);
+        panel.add(btnEditar);
+        panel.add(btnEliminar);
+        panel.add(btnVolver);
 
-        panelBtns.add(btnNuevo);
-        panelBtns.add(btnEditar);
-        panelBtns.add(btnEliminar);
-        panelBtns.add(btnVolver);
-        add(panelBtns, BorderLayout.SOUTH);
+        fondo.add(panel, BorderLayout.SOUTH);
 
-        // Acciones
+        // ==========================
+        // ACCIONES
+        // ==========================
         btnNuevo.addActionListener(e -> {
             new UsuarioFormView(this, null).setVisible(true);
             cargarDatos();
@@ -58,21 +69,20 @@ public class UsuarioListaView extends JFrame {
 
         btnEditar.addActionListener(e -> {
             int fila = tabla.getSelectedRow();
-            if (fila < 0) { JOptionPane.showMessageDialog(this, "Selecciona un registro."); return; }
-            Usuario u = getUsuarioDeFila(fila);
+            if (fila < 0) return;
+
+            Usuario u = getUsuario(fila);
             new UsuarioFormView(this, u).setVisible(true);
             cargarDatos();
         });
 
         btnEliminar.addActionListener(e -> {
             int fila = tabla.getSelectedRow();
-            if (fila < 0) { JOptionPane.showMessageDialog(this, "Selecciona un registro."); return; }
+            if (fila < 0) return;
+
             int id = (int) modelo.getValueAt(fila, 0);
-            int conf = JOptionPane.showConfirmDialog(this, "¿Eliminar registro?", "Confirmar", JOptionPane.YES_NO_OPTION);
-            if (conf == JOptionPane.YES_OPTION) {
-                ctrl.eliminar(id);
-                cargarDatos();
-            }
+            ctrl.eliminar(id);
+            cargarDatos();
         });
 
         btnVolver.addActionListener(e -> {
@@ -84,32 +94,27 @@ public class UsuarioListaView extends JFrame {
     public void cargarDatos() {
         modelo.setRowCount(0);
         List<Usuario> lista = ctrl.listar();
+
         for (Usuario u : lista) {
             modelo.addRow(new Object[]{
-                    u.getId(), u.getNombre(), u.getCorreo(),
-                    u.getTelefono(), u.getAsunto(), u.getMensaje()
+                    u.getId(),
+                    u.getNombre(),
+                    u.getCorreo(),
+                    u.getTelefono(),
+                    u.getAsunto(),
+                    u.getMensaje()
             });
         }
     }
 
-    private Usuario getUsuarioDeFila(int fila) {
+    private Usuario getUsuario(int fila) {
         return new Usuario(
-                (int)    modelo.getValueAt(fila, 0),
+                (int) modelo.getValueAt(fila, 0),
                 (String) modelo.getValueAt(fila, 1),
                 (String) modelo.getValueAt(fila, 2),
                 (String) modelo.getValueAt(fila, 3),
                 (String) modelo.getValueAt(fila, 4),
                 (String) modelo.getValueAt(fila, 5)
         );
-    }
-
-    private JButton btn(String t, Color c) {
-        JButton b = new JButton(t);
-        b.setBackground(c); b.setForeground(Color.WHITE);
-        b.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        b.setFocusPainted(false);
-        b.setBorder(BorderFactory.createEmptyBorder(8, 18, 8, 18));
-        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        return b;
     }
 }

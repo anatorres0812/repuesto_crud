@@ -2,64 +2,140 @@ package vallegrande.edu.pe.view;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.geom.RoundRectangle2D;
 
 public class PantallaBienvenida extends JFrame {
 
     public PantallaBienvenida() {
-        setTitle("ValleGrande — Sistema de Gestión");
-        setSize(600, 400);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+
+        setTitle("AAPHAL");
+        setSize(960, 540);
         setLocationRelativeTo(null);
-        setLayout(new BorderLayout());
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setResizable(false);
 
-        // Panel central
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(new Color(34, 55, 25));
+        // ==========================
+        // FONDO DEGRADADO
+        // ==========================
+        JPanel fondo = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2 = (Graphics2D) g;
 
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 20, 10, 20);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
+                Color verdeClaro = new Color(225, 240, 225);
+                Color verdeOscuro = new Color(16, 90, 48, 189);
 
-        JLabel titulo = new JLabel("Bienvenido al Sistema", SwingConstants.CENTER);
-        titulo.setFont(new Font("Georgia", Font.BOLD, 26));
-        titulo.setForeground(Color.WHITE);
-        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
-        panel.add(titulo, gbc);
+                GradientPaint gp = new GradientPaint(
+                        0, 0, verdeClaro,
+                        0, getHeight(), verdeOscuro
+                );
 
-        JLabel sub = new JLabel("ValleGrande Edu Pe", SwingConstants.CENTER);
-        sub.setFont(new Font("Georgia", Font.PLAIN, 14));
-        sub.setForeground(new Color(180, 210, 150));
-        gbc.gridy = 1;
-        panel.add(sub, gbc);
+                g2.setPaint(gp);
+                g2.fillRect(0, 0, getWidth(), getHeight());
+            }
+        };
 
-        // Botones módulos
-        JButton btnUsuarios = crearBoton("👤 Gestión de Usuarios");
-        gbc.gridy = 2; gbc.gridwidth = 1; gbc.gridx = 0;
-        panel.add(btnUsuarios, gbc);
+        fondo.setLayout(new GridBagLayout());
+        setContentPane(fondo);
 
-        JButton btnSalir = crearBoton("🚪 Salir");
-        btnSalir.setBackground(new Color(120, 40, 40));
-        gbc.gridx = 1;
-        panel.add(btnSalir, gbc);
+        // ==========================
+        // CONTENIDO
+        // ==========================
+        JPanel contenido = new JPanel();
+        contenido.setOpaque(false);
+        contenido.setLayout(new BoxLayout(contenido, BoxLayout.Y_AXIS));
 
-        // Acciones
-        btnUsuarios.addActionListener(e -> {
+        // AÑO
+        JLabel anio = new JLabel("2026");
+        anio.setAlignmentX(Component.CENTER_ALIGNMENT);
+        anio.setFont(new Font("Georgia", Font.PLAIN, 22));
+        anio.setForeground(new Color(40, 40, 40));
+
+        // TÍTULO
+        JLabel titulo = new JLabel("AAPHAL");
+        titulo.setAlignmentX(Component.CENTER_ALIGNMENT);
+        titulo.setFont(new Font("Arial Black", Font.BOLD, 72));
+        titulo.setForeground(new Color(38, 70, 38));
+
+        // SUBTÍTULO
+        JLabel subtitulo = new JLabel(
+                "<html><div style='text-align:center;'>"
+                        + "ASOCIACIÓN DE AGRICULTORES DE PALTO EN HUAMANPALI — ALTO LARÁN"
+                        + "</div></html>"
+        );
+        subtitulo.setAlignmentX(Component.CENTER_ALIGNMENT);
+        subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        subtitulo.setForeground(new Color(60, 75, 55));
+
+        // ==========================
+        // BOTONES
+        // ==========================
+        JButton btnIngresar = crearBoton("Ingresar",
+                new Color(177, 199, 154), new Color(45, 60, 35));
+
+        JButton btnSalir = crearBoton("Salir",
+                new Color(177, 199, 154), new Color(45, 60, 35));
+
+        // 🔥 ARREGLADO: ahora sí abre la ventana
+        btnIngresar.addActionListener(e -> {
             new UsuarioListaView().setVisible(true);
             dispose();
         });
+
         btnSalir.addActionListener(e -> System.exit(0));
 
-        add(panel, BorderLayout.CENTER);
+        JPanel botones = new JPanel();
+        botones.setOpaque(false);
+        botones.add(btnIngresar);
+        botones.add(btnSalir);
+
+        // ==========================
+        // ENSAMBLAR
+        // ==========================
+        contenido.add(anio);
+        contenido.add(Box.createRigidArea(new Dimension(0, 5)));
+        contenido.add(titulo);
+        contenido.add(Box.createRigidArea(new Dimension(0, 10)));
+        contenido.add(subtitulo);
+        contenido.add(Box.createRigidArea(new Dimension(0, 30)));
+        contenido.add(botones);
+
+        fondo.add(contenido);
     }
 
-    private JButton crearBoton(String texto) {
-        JButton btn = new JButton(texto);
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        btn.setBackground(new Color(74, 107, 42));
-        btn.setForeground(Color.WHITE);
-        btn.setFocusPainted(false);
-        btn.setBorder(BorderFactory.createEmptyBorder(12, 24, 12, 24));
-        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        return btn;
+    // ==========================
+    // BOTÓN PÍLDORA
+    // ==========================
+    private JButton crearBoton(String texto, Color fondoBtn, Color textoColor) {
+
+        JButton b = new JButton(texto) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+                g2.setColor(getBackground());
+                g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), 40, 40));
+
+                super.paintComponent(g2);
+                g2.dispose();
+            }
+        };
+
+        b.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+        b.setForeground(textoColor);
+        b.setBackground(fondoBtn);
+        b.setFocusPainted(false);
+        b.setContentAreaFilled(false);
+        b.setBorderPainted(false);
+        b.setOpaque(false);
+        b.setPreferredSize(new Dimension(150, 45));
+
+        return b;
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new PantallaBienvenida().setVisible(true));
     }
 }
